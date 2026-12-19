@@ -1,0 +1,37 @@
+{
+  "name": "Smilyft",
+  "identifier": "fr.mathias.smilyft.source",
+  "subtitle": "L'appli iPhone de Smilyft",
+  "description": "Source SideStore / AltStore de Smilyft.",
+  "iconURL": "https://raw.githubusercontent.com/Mathiasjct/smilyft/main/icon.png",
+  "website": "https://github.com/Mathiasjct/smilyft",
+  "tintColor": "#00875A",
+  "apps": [
+    {
+      "name": "Smilyft",
+      "bundleIdentifier": "fr.mathias.elan",
+      "developerName": "Mathias",
+      "subtitle": "Sport, nutrition, poids",
+      "localizedDescription": "Sport, nutrition et poids : séances de muscu, course GPS, natation, CrossFit, journal des repas avec photo analysée par l'IA, progrès et routine avec Smily.",
+      "iconURL": "https://raw.githubusercontent.com/Mathiasjct/smilyft/main/icon.png",
+      "tintColor": "#00875A",
+      "category": "lifestyle",
+      "versions": [
+        {
+          "version": "3.24.9.24",
+          "buildVersion": "24",
+          "date": "2026-12-19",
+          "localizedDescription": "Smilyft 3.24.9.24",
+          "downloadURL": "https://github.com/Mathiasjct/smilyft/releases/download/ios-v3.24.9.24/Smilyft-3.24.9.24.ipa",
+          "size": 136782461,
+          "minOSVersion": "15.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    }
+  ],
+  "news": []
+}
