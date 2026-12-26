@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no, interactive-widget=resizes-content">
+  <title>Smilyft</title>
+  <meta name="description" content="Smilyft : muscu, course, diète et progrès, dans le navigateur.">
+  <meta name="theme-color" content="#07090A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Smilyft">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <!-- Polices demandées tout de suite : Compose les reprend du cache quand il démarre. -->
+  <link rel="preload" as="fetch" type="font/ttf" crossorigin="anonymous" href="composeResources/fr.mathias.elan.resources/font/figtree_light.ttf">
+  <link rel="preload" as="fetch" type="font/ttf" crossorigin="anonymous" href="composeResources/fr.mathias.elan.resources/font/figtree_regular.ttf">
+  <link rel="preload" as="fetch" type="font/ttf" crossorigin="anonymous" href="composeResources/fr.mathias.elan.resources/font/figtree_medium.ttf">
+  <link rel="preload" as="fetch" type="font/ttf" crossorigin="anonymous" href="composeResources/fr.mathias.elan.resources/font/figtree_semibold.ttf">
+  <link rel="preload" as="fetch" type="font/ttf" crossorigin="anonymous" href="composeResources/fr.mathias.elan.resources/font/figtree_bold.ttf">
+  <link rel="preload" as="fetch" type="font/ttf" crossorigin="anonymous" href="composeResources/fr.mathias.elan.resources/font/figtree_extrabold.ttf">
+  <link rel="preload" as="fetch" type="font/ttf" crossorigin="anonymous" href="composeResources/fr.mathias.elan.resources/font/barlow_condensed_semibold.ttf">
+  <link rel="preload" as="fetch" type="font/ttf" crossorigin="anonymous" href="composeResources/fr.mathias.elan.resources/font/barlow_condensed_bold.ttf">
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #07090A; overscroll-behavior: none; }
+    body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; }
+    /* Pas de cadre du navigateur autour de toute l'appli après une touche du clavier. */
+    canvas, canvas:focus, canvas:focus-visible { display: block; outline: none; }
+    #app { position: fixed; top: env(safe-area-inset-top, 0px); bottom: env(safe-area-inset-bottom, 0px); left: 0; right: 0; }
+    /* Smily en 3D : sous la toile de l'appli, qui y découpe un trou. */
+    #app { overflow: hidden; }
+    #app > canvas { position: relative; z-index: 1; }
+    #smily3d { position: absolute; left: 0; top: 0; z-index: 0; visibility: hidden; pointer-events: none; }
+    #smily3d canvas { width: 100%; height: 100%; }
+    #smily-loading {
+      position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+      background: #00875A; color: #fff; font: 600 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; z-index: 10;
+      text-align: center; padding: 24px;
+    }
+    #smily-loading img { width: 96px; height: 96px; }
+    #smily-loading .bar { width: 160px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.3); overflow: hidden; }
+    #smily-loading .bar i { display: block; width: 40%; height: 100%; background: #fff; animation: smily-load 1.1s ease-in-out infinite; }
+    @keyframes smily-load { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+    #smily-loading .err { max-width: 420px; font-weight: 500; }
+    #smily-loading button { margin-top: 6px; padding: 14px 26px; border: 0; border-radius: 16px; background: #fff; color: #00875A; font: 700 16px system-ui, -apple-system, "Segoe UI", sans-serif; cursor: pointer; }
+    /* iPhone, première visite : l'installer avant de commencer (installFirst dans smilyft-bridge.js). */
+    @font-face { font-family: "Smilyft titre"; font-weight: 700; src: url("composeResources/fr.mathias.elan.resources/font/barlow_condensed_bold.ttf"); }
+    #smily-loading.dark { background: #07090A; overflow-y: auto; touch-action: pan-y; }
+    #smily-loading .install { margin: auto; width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 12px; text-align: left; font-weight: 500; }
+    #smily-loading .install b { color: #00E08F; font-size: 13px; letter-spacing: .12em; }
+    #smily-loading .install h1 { margin: -6px 0 0; font: 700 clamp(40px, 13vw, 54px)/.95 "Smilyft titre", system-ui, sans-serif; text-transform: uppercase; }
+    #smily-loading .install p { margin: 0 0 8px; color: #A7B0B4; }
+    #smily-loading .install div { display: flex; align-items: center; gap: 14px; padding: 12px; border: 1px solid rgba(255,255,255,.09); border-radius: 18px; background: #111517; font-size: 17px; }
+    #smily-loading .install div > :first-child { flex: none; box-sizing: border-box; width: 48px; height: 48px; padding: 11px; border-radius: 14px; background: rgba(0,224,143,.14); color: #00E08F; }
+    #smily-loading .install div > img:first-child { padding: 5px; }
+    #smily-loading .install small { display: block; color: #A7B0B4; font-size: 14px; }
+    #smily-loading .install button { background: none; border: 1px solid rgba(255,255,255,.22); color: #fff; }
+    .smily-scan { position: fixed; inset: 0; background: #000; z-index: 20; }
+    .smily-scan video { width: 100%; height: 100%; object-fit: cover; }
+    .smily-scan-frame { position: absolute; left: max(10%, 50% - 260px); right: max(10%, 50% - 260px); top: 34%; height: 24%; border: 3px solid #00E08F; border-radius: 16px; box-shadow: 0 0 0 100vmax rgba(0,0,0,.45); }
+    .smily-scan-frame.qr { left: max(20%, 50% - 170px); right: max(20%, 50% - 170px); top: 26%; height: auto; aspect-ratio: 1; }
+    .smily-scan-bar {
+      position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: space-between;
+      padding: calc(env(safe-area-inset-top, 0px) + 12px) max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px));
+      color: #fff; font: 600 16px system-ui, -apple-system, sans-serif;
+    }
+    .smily-scan-btn { width: 48px; height: 48px; border-radius: 24px; border: 0; background: rgba(255,255,255,.18); color: #fff; font-size: 20px; cursor: pointer; }
+    .smily-scan-foot { position: absolute; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .smily-scan-msg { padding: 12px 16px; border-radius: 12px; background: rgba(0,0,0,.75); color: #fff; font: 500 15px/1.4 system-ui, sans-serif; text-align: center; max-width: 440px; }
+    /* Sans caméra (PC) ou code abîmé : le numéro écrit sous les barres. */
+    .smily-scan-type { display: flex; gap: 8px; width: 100%; max-width: 400px; margin: 0; }
+    .smily-scan-type input { flex: 1; min-width: 0; height: 50px; box-sizing: border-box; padding: 0 16px; border-radius: 14px; border: 1px solid rgba(255,255,255,.3); background: rgba(7,9,10,.85); color: #fff; font: 600 17px system-ui, sans-serif; outline: none; -webkit-user-select: text; user-select: text; touch-action: auto; }
+    .smily-scan-type input:focus { border-color: #00E08F; }
+    .smily-scan-type button { height: 50px; padding: 0 20px; border: 0; border-radius: 14px; background: #00E08F; color: #07090A; font: 700 16px system-ui, sans-serif; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="smily-loading">
+    <img src="icon-192.png" alt="">
+    <div>Smilyft</div>
+    <div class="bar"><i></i></div>
+  </div>
+  <script>globalThis.SMILYFT_VERSION = '3.40.2.46'.indexOf('_') === 0 ? 'web' : '3.40.2.46';</script>
+  <!-- « non » : l'adresse de google.html n'est pas encore déclarée chez Google, les boutons sont cachés (.github/workflows/web.yml). -->
+  <script>globalThis.SMILYFT_GOOGLE = 'non' !== 'non';</script>
+  <script src="vendor/sql-wasm.js"></script>
+  <script src="vendor/forge.min.js"></script>
+  <script src="vendor/zxing.min.js"></script>
+  <script src="smilyft-bridge.js?v=3.40.2.46"></script>
+  <script>
+    (function () {
+      var box = document.getElementById('smily-loading'), started = false;
+      function fail(msg) {
+        box.innerHTML = '<img src="icon-192.png" alt=""><div>Smilyft</div><div class="err">' + msg + '</div>';
+        try { globalThis.smily.rescue(); } catch (e) {}
+      }
+      // WebAssembly avec ramasse-miettes : Safari 18.2+ (iOS 18.2), Chrome 119+, Firefox 120+.
+      var OLD = 'Smilyft ne démarre pas dans ce navigateur. Mets à jour ton iPhone (iOS 18.2 ou plus) ou utilise Chrome, Edge ou Firefox à jour.';
+      window.addEventListener('unhandledrejection', function (e) { if (!started) fail(OLD + '<br><small>' + (e.reason && e.reason.message || e.reason) + '</small>'); });
+      window.addEventListener('error', function (e) { if (!started) fail(OLD + '<br><small>' + e.message + '</small>'); });
+      globalThis.smily.ready.then(function () {
+        var s = document.createElement('script');
+        s.src = 'smilyft.js?v=3.40.2.46';
+        s.onerror = function () { fail('Impossible de charger Smilyft. Vérifie ta connexion puis recharge la page.'); };
+        document.body.appendChild(s);
+      }, function (e) { fail('Erreur au démarrage : ' + e); });
+      // L'appli tourne. L'écran vert reste jusqu'à ce qu'elle ait ses polices (`smilyReady`) : sans elles, les titres sont
+      // des carrés vides. Au pire 4 s de plus.
+      globalThis.smilyStarted = function () { started = true; setTimeout(globalThis.smilyReady, 4000); globalThis.smily.started(); };
+      globalThis.smilyReady = function () { box.remove(); };
+    })();
+  </script>
+</body>
+</html>

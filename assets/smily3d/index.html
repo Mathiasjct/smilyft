@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}canvas{display:block;width:100%;height:100%}</style></head>
+<body><canvas id="c"></canvas><script src="moteur.js"></script><script src="tenues.js"></script><script src="salle.js"></script>
+<script>
+/* Page de l'appli Android (Smily3DStage) : l'appli donne les ordres par SmilyMaison.appli, la page répond par Appli.dit(...) */
+(function () {
+  const A = SmilyMaison.appli; A.transparent = true; /* le fond de la page Android se voit derrière Smily tout seul */ const taille = () => { const d = Math.min(window.devicePixelRatio || 1, 1440 / Math.max(1, innerWidth)); if (innerWidth > 1 && innerHeight > 1) A.taille(Math.round(innerWidth * d), Math.round(innerHeight * d)); };
+  addEventListener("resize", taille); taille(); window.debut = o => A.ouvre(document.querySelector("canvas"), "", o, s => Appli.dit(s)); Appli.dit("page");
+})();
+</script></body></html>
