@@ -1,0 +1,25 @@
+/* Pages juridiques du site, écrites par tools/juridique/pages.py. */
+:root { --bg: #ECEFEE; --card: #fff; --fg: #0C1412; --soft: #4B5A55; --line: #CFD8D5; --green: #00875A; }
+@media (prefers-color-scheme: dark) { :root { --bg: #07090A; --card: #111517; --fg: #F2F6F4; --soft: #A3B0AC; --line: #232A2D; --green: #00E08F; color-scheme: dark; } }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; overflow-wrap: break-word; }
+main { max-width: 680px; margin: 0 auto; padding: 32px max(20px, env(safe-area-inset-right)) 48px max(20px, env(safe-area-inset-left)); }
+header { display: flex; align-items: center; gap: 12px; font-weight: 700; }
+header img { width: 40px; height: 40px; border-radius: 10px; }
+header a { color: inherit; text-decoration: none; }
+h1 { margin: 28px 0 4px; font-size: 32px; line-height: 1.15; font-weight: 800; text-wrap: balance; }
+h2 { margin: 34px 0 8px; padding-top: 22px; border-top: 1px solid var(--line); font-size: 20px; line-height: 1.3; }
+p, ul { margin: 8px 0; } ul { padding-left: 22px; } li { margin: 6px 0; }
+.soft { color: var(--soft); }
+.lead { margin-top: 18px; font-size: 19px; }
+a { color: var(--green); }
+.table { overflow-x: auto; margin: 14px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.4; }
+th, td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+nav { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--line); font-size: 15px; }
+/* Sur un téléphone, chaque ligne du tableau devient un petit bloc : pas de défilement de côté. */
+@media (max-width: 620px) {
+  thead { display: none; } table, tbody, tr, td { display: block; }
+  tr { padding: 12px 0; border-bottom: 1px solid var(--line); } td { padding: 2px 0; border: 0; }
+  td:first-child { font-weight: 700; } td:nth-child(3), td:nth-child(4) { color: var(--soft); }
+  td:nth-child(3)::before { content: "Autorisé par : "; } td:nth-child(4)::before { content: "Durée : "; }
+}
